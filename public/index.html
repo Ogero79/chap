@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHAP — Community Health Access Platform</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* Palette extracted from uidemo.jpg */
+      --bg-gradient: linear-gradient(135deg, #e4e7f4 0%, #f4f6fc 100%);
+      --bg-panel: #ffffff;
+      --border-thin: #eef1f6;
+      
+      --primary: #4b6bf5; /* Royal Blue */
+      --primary-hover: #3756e3;
+      --primary-light: #eef0ff;
+      
+      --text-header: #19223c; /* Deep Navy Slate */
+      --text-main: #2b3650;
+      --text-secondary: #7c8ba1; /* Grayish Blue */
+      
+      --accent-green: #34c759;
+      --accent-red: #ff3b30;
+      
+      --shadow-soft: 0 4px 20px rgba(75, 107, 245, 0.02);
+      --shadow-card: 0 10px 30px rgba(75, 107, 245, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* GLASS HEADER */
+    .app-header {
+      background-color: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(228, 231, 244, 0.7);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 15px rgba(25, 34, 60, 0.02);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--text-header);
+      letter-spacing: -0.02em;
+    }
+
+    .app-nav {
+      display: flex;
+      gap: 1.5rem;
+      height: 100%;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+      padding: 0 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+    }
+
+    .nav-link.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Wallet Pill Header */
+    .balance-pill {
+      background-color: var(--primary-light);
+      border: 1px solid rgba(75, 107, 245, 0.1);
+      padding: 0.35rem 0.9rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .balance-pill:hover {
+      background-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(75, 107, 245, 0.2);
+    }
+
+    /* MAIN CONTENT */
+    .main-container {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .view-title-area {
+      margin-bottom: 0.5rem;
+    }
+
+    .view-title-area h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--text-header);
+      letter-spacing: -0.02em;
+    }
+
+    .view-title-area p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    /* DYNAMIC PANELS */
+    .view-panel {
+      display: none;
+      animation: uiDemoFade 0.35s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes uiDemoFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CAPSULE BUTTONS / PILLS */
+    .filter-pills-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .pill-btn {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-thin);
+      color: var(--text-secondary);
+      padding: 0.5rem 1.1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .pill-btn:hover {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-color: rgba(75, 107, 245, 0.1);
+    }
+
+    .pill-btn.active {
+      background-color: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(75, 107, 245, 0.2);
+    }
+
+    /* CARD COMPONENTS */
+    .calm-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-thin);
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .calm-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(75, 107, 245, 0.08);
+    }
+
+    /* FIND CARE SECTION */
+    .facility-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .facility-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 270px;
+    }
+
+    .fac-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .fac-name {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--text-header);
+      letter-spacing: -0.01em;
+      margin-top: 0.2rem;
+    }
+
+    .fac-area {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+    }
+
+    .score-badge {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      padding: 0.3rem 0.65rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .spec-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .spec-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .spec-item.yes {
+      color: #2e7d32;
+      font-weight: 500;
+    }
+
+    .fac-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .fac-tag {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      padding: 0.2rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .fac-action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-thin);
+      padding-top: 1rem;
+    }
+
+    .price-tag {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-tag .label {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+    }
+
+    .price-tag .amount {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-header);
+    }
+
+    /* ACTION BUTTON */
+    .btn-blue {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(75, 107, 245, 0.2);
+      transition: all 0.2s;
+    }
+
+    .btn-blue:hover {
+      background-color: var(--primary-hover);
+      box-shadow: 0 6px 15px rgba(75, 107, 245, 0.3);
+    }
+
+    .btn-blue:active {
+      transform: scale(0.97);
+    }
+
+    /* WALLET VIEW */
+    .wallet-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 800px) {
+      .wallet-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Visual Apple Wallet Card styled with Royal Blue/Mesh Gradient */
+    .wallet-mesh-card {
+      background: linear-gradient(135deg, #4b6bf5 0%, #833ab4 100%);
+      color: white;
+      border-radius: 24px;
+      padding: 1.75rem;
+      aspect-ratio: 1.58 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(75, 107, 245, 0.25);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .wallet-mesh-card::before {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+      top: -30px;
+      right: -30px;
+    }
+
+    .wallet-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      opacity: 0.8;
+    }
+
+    .wallet-card-bal {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* List items in transaction log style from cart demo */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      background-color: #fafbfe;
+      border: 1px solid var(--border-thin);
+      border-radius: 16px;
+      transition: background-color 0.2s;
+    }
+
+    .tx-item:hover {
+      background-color: #f4f6fc;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tx-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+
+    .tx-circle.credit { color: var(--accent-green); background-color: #e8f5e9; }
+    .tx-circle.debit { color: var(--text-header); background-color: #eef1f6; }
+
+    .tx-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tx-desc {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-header);
+    }
+
+    .tx-date {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .tx-amount {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .tx-amount.debit { color: var(--text-header); }
+    .tx-amount.credit { color: #2e7d32; }
+    .tx-amount.pending { color: var(--accent-orange); animation: textPulse 1.5s infinite; }
+
+    @keyframes textPulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+
+    /* APPOINTMENT PASSES */
+    .passes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .pass-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-thin);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pass-header {
+      background-color: var(--text-header);
+      color: white;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .pass-body {
+      padding: 1.25rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .pass-date-time {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-header);
+    }
+
+    .pass-clinic {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-header);
+    }
+
+    /* APPLE PAY CHECKOUT SHEET */
+    .checkout-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(25, 34, 60, 0.4);
+      backdrop-filter: blur(15px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .checkout-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .checkout-card {
+      background-color: var(--bg-panel);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(25, 34, 60, 0.15);
+      overflow: hidden;
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      border: 1px solid var(--border-thin);
+    }
+
+    .checkout-overlay.active .checkout-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .checkout-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-thin);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .checkout-logo {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text-header);
+    }
+
+    .checkout-close {
+      position: absolute;
+      right: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #eef1f6;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-header);
+    }
+
+    .checkout-body {
+      padding: 1.5rem;
+    }
+
+    .pay-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.65rem 0;
+      font-size: 0.8rem;
+      border-bottom: 1px dashed rgba(25, 34, 60, 0.05);
+    }
+
+    .pay-row.total {
+      border-bottom: none;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding-top: 1rem;
+      color: var(--text-header);
+    }
+
+    .btn-checkout-confirm {
+      background-color: var(--text-header);
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(25, 34, 60, 0.15);
+      transition: all 0.2s;
+    }
+
+    .btn-checkout-confirm:hover {
+      background-color: var(--primary);
+      box-shadow: 0 6px 15px rgba(75, 107, 245, 0.25);
+    }
+
+    /* Spinner loader */
+    .pay-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 0;
+      text-align: center;
+    }
+
+    .loading-spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(75, 107, 245, 0.1);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 1.25rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .pay-success {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0;
+      text-align: center;
+    }
+
+    .pay-success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+      animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* INPUT FIELD */
+    .apple-input {
+      background-color: #f7f8fc;
+      border: 1px solid #e1e5ee;
+      padding: 0.65rem 1rem;
+      border-radius: 16px;
+      outline: none;
+      font-size: 0.85rem;
+      color: var(--text-header);
+      width: 100%;
+      transition: all 0.2s;
+    }
+
+    .apple-input:focus {
+      background-color: white;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(75, 107, 245, 0.15);
+    }
+
+    /* FLOATING DEVELOPER PANEL */
+    .floating-dev-panel {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background-color: white;
+      border: 1px solid var(--border-thin);
+      padding: 0.75rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      display: none;
+      z-index: 2000;
+    }
+
+    .floating-dev-panel.active {
+      display: block;
+    }
+
+    .btn-reset {
+      background-color: var(--accent-orange-light);
+      color: var(--accent-orange);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: all 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--accent-orange);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <header class="app-header">
+    <div class="header-left" onclick="logoClickCount()">
+      <div class="logo-badge">C</div>
+      <span class="brand-title">CHAP</span>
+    </div>
+    
+    <nav class="app-nav">
+      <a class="nav-link active" id="link-find-care" onclick="switchView('find-care')">Find Care</a>
+      <a class="nav-link" id="link-appointments" onclick="switchView('appointments')">Appointments</a>
+      <a class="nav-link" id="link-wallet" onclick="switchView('wallet')">Care Wallet</a>
+    </nav>
+    
+    <div class="header-right">
+      <div class="balance-pill" onclick="switchView('wallet')">
+        <span style="opacity: 0.7;">Wallet Balance:</span>
+        <span id="header-wallet-bal">KES 0.00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN AREA -->
+  <main class="main-container">
+    
+    <!-- ----------------------------------------- -->
+    <!-- VIEW: FIND CARE DIRECTORY -->
+    <!-- ----------------------------------------- -->
+    <div class="view-panel active" id="panel-find-care">
+      <div class="view-title-area" style="margin-bottom: 1.5rem;">
+        <h2>Healthcare Finder</h2>
+        <p>Discover Nakuru County facilities and book verified care under the Social Health Authority (SHA) scheme.</p>
+      </div>
+
+      <div class="find-care-layout">
+        <!-- Search bar -->
+        <div style="position: relative; margin-bottom: 1.25rem;">
+          <input type="text" class="apple-input" id="search-box" style="padding-left: 2.5rem; border-radius: 20px; font-size: 0.9rem;" placeholder="Search clinics, areas (e.g. Njoro, Molo)..." oninput="filterDirectory()">
+          <span style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); opacity: 0.5; font-size: 0.95rem;">🔍</span>
+        </div>
+
+        <!-- Filter pills -->
+        <div class="filter-pills-row">
+          <button class="pill-btn active" id="btn-srv-all" onclick="setServiceFilter('', this)">All Care</button>
+          <button class="pill-btn" onclick="setServiceFilter('maternal_health', this)">🤰 Maternal Care</button>
+          <button class="pill-btn" onclick="setServiceFilter('pediatric_outpatient', this)">👶 Pediatric Care</button>
+          <button class="pill-btn" onclick="setServiceFilter('general_outpatient', this)">🏥 General Outpatient</button>
+          
+          <span style="display:inline-block; width:1px; background-color:rgba(25, 34, 60, 0.1); margin: 0 0.5rem;"></span>
+          
+          <button class="pill-btn" id="btn-sha-toggle" onclick="toggleShaFilter(this)">🛡️ SHA Accredited Only</button>
+        </div>
+
+        <!-- Facility Grid -->
+        <div class="facility-grid" id="facilities-grid">
+          <!-- Loaded Dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------- -->
+    <!-- VIEW: APPOINTMENTS LIST -->
+    <!-- ----------------------------------------- -->
+    <div class="view-panel" id="panel-appointments">
+      <div class="view-title-area" style="margin-bottom: 1.5rem;">
+        <h2>My Scheduled Visits</h2>
+        <p>Your upcoming consultations and health promoter coordination passes.</p>
+      </div>
+
+      <div class="passes-grid" id="appt-passes-container">
+        <!-- Loaded Dynamically -->
+      </div>
+    </div>
+
+    <!-- ----------------------------------------- -->
+    <!-- VIEW: CARE WALLET -->
+    <!-- ----------------------------------------- -->
+    <div class="view-panel" id="panel-wallet">
+      <div class="view-title-area" style="margin-bottom: 1.5rem;">
+        <h2>Care Wallet</h2>
+        <p>Secure mobile deposits to settle maternal checkups and outpatient fees.</p>
+      </div>
+
+      <div class="wallet-layout">
+        <!-- Left Wallet Card -->
+        <div>
+          <!-- Apple card mesh styled with Royal Blue/Purple Mesh Gradient -->
+          <div class="wallet-mesh-card">
+            <div class="wallet-card-title">CARE WALLET</div>
+            <div>
+              <div style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; margin-bottom: 0.15rem;">Current Balance</div>
+              <div class="wallet-card-bal" id="wallet-card-bal">KES 0.00</div>
+            </div>
+            <div style="font-size: 0.75rem; font-weight: 500; opacity: 0.8;">Mary Wambui • Active</div>
+          </div>
+
+          <!-- STK Top Up Form -->
+          <div class="calm-card" style="margin-top: 1.5rem;">
+            <h3 style="font-family:'Outfit',sans-serif; font-weight:600; font-size:1rem; margin-bottom: 1rem; color: var(--text-header);">M-Pesa Top Up</h3>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="display:flex; flex-direction:column; gap:0.25rem;">
+                <label style="font-size:0.7rem; font-weight:700; color:var(--text-secondary); text-transform: uppercase; letter-spacing:0.02em;">Phone Number</label>
+                <input type="text" class="apple-input" id="wallet-topup-phone" value="0722000000" placeholder="e.g. 0722XXXXXX">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.25rem;">
+                <label style="font-size:0.7rem; font-weight:700; color:var(--text-secondary); text-transform: uppercase; letter-spacing:0.02em;">Amount (KES)</label>
+                <input type="number" class="apple-input" id="wallet-topup-amount" value="500" placeholder="e.g. 500">
+              </div>
+              <button class="btn-blue" style="padding:0.65rem; border-radius:16px; margin-top:0.25rem;" onclick="triggerWalletTopUp()">
+                Request M-Pesa STK Push
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction Statement -->
+        <div class="calm-card">
+          <h3 style="font-family:'Outfit',sans-serif; font-weight:600; font-size:1.05rem; margin-bottom: 1.25rem; color: var(--text-header);">Transaction Activity</h3>
+          <div class="tx-list" id="tx-list-container">
+            <!-- Loaded dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ----------------------------------------- -->
+  <!-- MODAL: CHECKOUT SHEET -->
+  <!-- ----------------------------------------- -->
+  <div class="checkout-overlay" id="checkout-modal">
+    <div class="checkout-card">
+      <div class="checkout-header">
+        <span class="checkout-logo"> Pay with Care Wallet</span>
+        <button class="checkout-close" onclick="closeCheckoutModal()">&times;</button>
+      </div>
+      
+      <div class="checkout-body" id="checkout-modal-body">
+        
+        <!-- Booking form sheet -->
+        <div id="checkout-form-content">
+          <input type="hidden" id="book-fac-id">
+          
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label style="font-size:0.7rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.03em;">Appointment Date</label>
+            <input type="date" class="apple-input" id="book-date" value="2026-07-18" style="margin-top:0.2rem;">
+          </div>
+          
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label style="font-size:0.7rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.03em;">Preferred Time</label>
+            <input type="time" class="apple-input" id="book-time" value="10:00" style="margin-top:0.2rem;">
+          </div>
+
+          <!-- Checkout breakdown sheet -->
+          <div style="background-color:#f7f8fc; border:1px solid var(--border-thin); border-radius:18px; padding:1rem; font-size:0.8rem; margin-top:0.5rem;">
+            <div class="pay-row">
+              <span>Consultation Cost</span>
+              <strong id="pay-consultation-cost">KES 500</strong>
+            </div>
+            <div class="pay-row">
+              <span>Transport Estimate (Boda-Boda)</span>
+              <strong id="pay-transport-cost">KES 100</strong>
+            </div>
+            <div class="pay-row total">
+              <span>Total Payable</span>
+              <span id="pay-total-cost">KES 500</span>
+            </div>
+          </div>
+
+          <div style="font-size:0.75rem; color:var(--apple-red); display:none; margin-top:0.75rem; font-weight:600;" id="checkout-balance-warning">
+            ⚠️ Balance (KES <span id="checkout-card-bal">0</span>) is insufficient. STK Push will be triggered for KES <span id="checkout-stk-fill">0</span>.
+          </div>
+
+          <button class="btn-checkout-confirm" id="btn-apple-pay-confirm" onclick="confirmAppointmentCheckout()">
+            Authorize Care Wallet Payment
+          </button>
+        </div>
+
+        <!-- STK Loading Spinner -->
+        <div id="checkout-stk-loader" class="pay-loader" style="display:none;">
+          <div class="loading-spinner"></div>
+          <h4 style="font-family:'Outfit',sans-serif; font-size:1.15rem; font-weight:700; color:var(--text-header); margin-bottom:0.4rem;">STK Push Dispatched</h4>
+          <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45;">
+            Check your phone for the M-Pesa PIN prompt to load KES <span id="stk-amount-fill">0</span>. The booking will complete automatically.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING DEVELOPER PANEL -->
+  <div class="floating-dev-panel" id="floating-dev-panel">
+    <button class="btn-reset" onclick="triggerDemoReset(); closeDevPanel();">
+      🔄 Reset Database (KES 2,000)
+    </button>
+  </div>
+
+  <!-- ----------------------------------------- -->
+  <!-- SCRIPTS -->
+  <!-- ----------------------------------------- -->
+  <script>
+    let allFacilities = [];
+    let walletInfo = { balance: 0.0, transactions: [] };
+    let familyProfiles = [];
+    let clickCount = 0;
+    
+    // Filters State
+    let activeServiceFilter = '';
+    let isShaFilterActive = false;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchStatus();
+      loadAppInfo();
+    });
+
+    async function loadAppInfo() {
+      await fetchFacilities();
+      await fetchWallet();
+      await fetchAppointments();
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+      } catch (err) {
+        console.error('Error fetching system status:', err);
+      }
+    }
+
+    // Toggle Dev Panel
+    function logoClickCount() {
+      clickCount++;
+      if (clickCount >= 5) {
+        document.getElementById('floating-dev-panel').classList.add('active');
+        clickCount = 0;
+      }
+    }
+    
+    function closeDevPanel() {
+      document.getElementById('floating-dev-panel').classList.remove('active');
+    }
+
+    async function triggerDemoReset() {
+      try {
+        const res = await fetch('/api/demo/reset', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          alert('Database reset successful: Care Wallet balance restored to KES 2,000.');
+          await loadAppInfo();
+        }
+      } catch (err) {
+        console.error('Demo reset error:', err);
+      }
+    }
+
+    async function fetchFacilities() {
+      try {
+        const res = await fetch('/api/facilities');
+        allFacilities = await res.json();
+        renderDirectory();
+      } catch (err) {
+        console.error('Error loading facilities:', err);
+      }
+    }
+
+    async function fetchWallet() {
+      try {
+        const res = await fetch('/api/wallet');
+        walletInfo = await res.json();
+        
+        document.getElementById('header-wallet-bal').innerText = `KES ${walletInfo.balance.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+        document.getElementById('wallet-card-bal').innerText = `KES ${walletInfo.balance.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+        
+        renderTransactions(walletInfo.transactions);
+      } catch (err) {
+        console.error('Error loading wallet:', err);
+      }
+    }
+
+    async function fetchAppointments() {
+      try {
+        const res = await fetch('/api/appointments');
+        const list = await res.json();
+        renderAppointments(list);
+      } catch (err) {
+        console.error('Error loading appointments:', err);
+      }
+    }
+
+    // -----------------------------------------
+    // VIEW CONTROLS
+    // -----------------------------------------
+    function switchView(viewId) {
+      document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+      document.getElementById(`link-${viewId}`).classList.add('active');
+      
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(`panel-${viewId}`).classList.add('active');
+    }
+
+    // Filters implementation
+    function setServiceFilter(service, element) {
+      document.querySelectorAll('.filter-pills-row .pill-btn').forEach(btn => {
+        if (btn !== document.getElementById('btn-sha-toggle')) {
+          btn.classList.remove('active');
+        }
+      });
+      element.classList.add('active');
+      activeServiceFilter = service;
+      renderDirectory();
+    }
+
+    function toggleShaFilter(element) {
+      isShaFilterActive = !isShaFilterActive;
+      if (isShaFilterActive) {
+        element.classList.add('active');
+      } else {
+        element.classList.remove('active');
+      }
+      renderDirectory();
+    }
+
+    // -----------------------------------------
+    // RENDERS
+    // -----------------------------------------
+    function renderDirectory() {
+      const grid = document.getElementById('facilities-grid');
+      grid.innerHTML = '';
+      
+      const search = document.getElementById('search-box').value.toLowerCase();
+      
+      const filtered = allFacilities.filter(fac => {
+        const matchesQuery = fac.name.toLowerCase().includes(search) || fac.area_name.toLowerCase().includes(search);
+        const matchesService = !activeServiceFilter || fac.services.includes(activeServiceFilter);
+        const matchesSha = !isShaFilterActive || fac.sha_accepted;
+        return matchesQuery && matchesService && matchesSha;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--text-secondary); padding:4rem 0; font-size:0.9rem;">No matching healthcare facilities found in Nakuru County.</div>';
+        return;
+      }
+
+      filtered.forEach(fac => {
+        const card = document.createElement('div');
+        card.className = 'facility-card calm-card';
+        
+        const servicesList = fac.services.split(',');
+        const badgesHtml = servicesList.map(srv => {
+          let label = srv;
+          if (srv === 'maternal_health') label = 'Maternal';
+          if (srv === 'pediatric_outpatient') label = 'Pediatric';
+          if (srv === 'general_outpatient') label = 'Outpatient';
+          return `<span class="fac-tag">${label}</span>`;
+        }).join('');
+
+        const cost = fac.sha_accepted ? 0 : (fac.cost_range_low || 500);
+
+        card.innerHTML = `
+          <div>
+            <div class="fac-top">
+              <div>
+                <span class="fac-area">📍 ${fac.area_name}</span>
+                <h3 class="fac-name">${fac.name}</h3>
+              </div>
+              <div class="score-badge">
+                ${fac.health_access_score}%
+              </div>
+            </div>
+            
+            <div class="spec-checklist">
+              <div class="spec-item yes">✓ ${fac.sha_accepted ? 'SHA Accredited Contract' : 'Cash / Private Only'}</div>
+              <div class="spec-item ${fac.pharmacy_available ? 'yes' : ''}">✓ ${fac.pharmacy_available ? 'Pharmacy fully stocked' : 'Out of stock'}</div>
+              <div class="spec-item ${fac.laboratory_available ? 'yes' : ''}">✓ ${fac.laboratory_available ? 'On-site laboratory' : 'No lab services'}</div>
+              <div class="spec-item yes">✓ Waiting time: ${fac.average_wait_time}m</div>
+            </div>
+            
+            <div class="fac-tags">
+              ${badgesHtml}
+            </div>
+          </div>
+          
+          <div class="fac-action-row">
+            <div class="price-tag">
+              <span class="label">Consultation fee</span>
+              <span class="amount">${cost === 0 ? 'Free (Covered)' : 'KES ' + cost.toLocaleString()}</span>
+            </div>
+            <button class="btn-blue" onclick="openCheckoutModal(${fac.id}, ${cost})">Book Appointment</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTransactions(txs) {
+      const container = document.getElementById('tx-list-container');
+      container.innerHTML = '';
+      
+      if (txs.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:2rem; font-size:0.85rem;">No recent transactions.</div>';
+        return;
+      }
+      
+      txs.forEach(tx => {
+        const item = document.createElement('div');
+        item.className = 'tx-item';
+        
+        const isCredit = tx.type === 'credit';
+        const circleClass = isCredit ? 'credit' : 'debit';
+        const icon = isCredit ? '↑' : '↓';
+        const amountSign = isCredit ? '+' : '-';
+        const dateStr = new Date(tx.created_at || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        
+        item.innerHTML = `
+          <div class="tx-left">
+            <div class="tx-circle ${circleClass}">${icon}</div>
+            <div class="tx-details">
+              <span class="tx-desc">${tx.description}</span>
+              <span class="tx-date">${dateStr}</span>
+            </div>
+          </div>
+          <span class="tx-amount ${tx.status === 'Pending' ? 'pending' : circleClass}">
+            ${amountSign} KES ${tx.amount.toLocaleString()}
+          </span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderAppointments(list) {
+      const container = document.getElementById('appt-passes-container');
+      container.innerHTML = '';
+      
+      if (list.length === 0) {
+        container.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-secondary); padding:4rem 0; font-size:0.9rem;">No upcoming appointments booked.</div>';
+        return;
+      }
+      
+      list.forEach(appt => {
+        const pass = document.createElement('div');
+        pass.className = 'pass-card';
+        
+        pass.innerHTML = `
+          <div class="pass-header">
+            <span>Consultation Pass</span>
+            <span style="color:var(--accent-green);">● Confirmed</span>
+          </div>
+          <div class="pass-body">
+            <div>
+              <div class="pass-date-time">${appt.appointment_date} @ ${appt.appointment_time}</div>
+              <div class="pass-clinic" style="margin-top:0.4rem; color:var(--text-secondary);">Clinic</div>
+              <div style="font-weight:700; font-size:0.95rem; margin-top:0.15rem; color:var(--text-header);">${appt.facility_name}</div>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-thin); padding-top:0.85rem; font-size:0.75rem; color:var(--text-secondary);">
+              <span>Phone: <strong>${appt.facility_phone}</strong></span>
+              <a href="tel:${appt.facility_phone}" style="color:var(--primary); text-decoration:none; font-weight:700;">Call Clinic</a>
+            </div>
+          </div>
+        `;
+        container.appendChild(pass);
+      });
+    }
+
+    // -----------------------------------------
+    // WALLET TOP UP
+    // -----------------------------------------
+    async function triggerWalletTopUp() {
+      const phone = document.getElementById('wallet-topup-phone').value.trim();
+      const amount = parseFloat(document.getElementById('wallet-topup-amount').value);
+      
+      if (isNaN(amount) || amount <= 0 || !phone) {
+        alert('Please enter a valid amount and phone number.');
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/wallet/topup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount, phone })
+        });
+        const data = await res.json();
+        
+        if (data.success && data.trackingId) {
+          alert('M-Pesa STK Push requested. Please enter PIN on your phone.');
+          await fetchWallet();
+          pollTransaction(data.trackingId);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function pollTransaction(trackingId, successCb = null) {
+      const interval = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/wallet/status/${trackingId}`);
+          const data = await res.json();
+          
+          if (data.status === 'Completed') {
+            clearInterval(interval);
+            await fetchWallet();
+            if (successCb) {
+              successCb(data.amount);
+            } else {
+              alert(`M-Pesa topup of KES ${data.amount} successfully confirmed.`);
+            }
+          } else if (data.status === 'Failed') {
+            clearInterval(interval);
+            await fetchWallet();
+            alert('M-Pesa STK payment declined.');
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }, 1000);
+    }
+
+    // -----------------------------------------
+    // CHECKOUT MODAL
+    // -----------------------------------------
+    function openCheckoutModal(facId, cost) {
+      const fac = allFacilities.find(f => f.id === facId);
+      if (!fac) return;
+      
+      document.getElementById('book-fac-id').value = fac.id;
+      document.getElementById('pay-consultation-cost').innerText = cost === 0 ? 'Free (Covered)' : `KES ${cost.toLocaleString()}`;
+      document.getElementById('pay-total-cost').innerText = cost === 0 ? 'Free (Covered)' : `KES ${cost.toLocaleString()}`;
+      
+      document.getElementById('checkout-form-content').style.display = 'block';
+      document.getElementById('checkout-stk-loader').style.display = 'none';
+      
+      const balance = walletInfo.balance;
+      const warn = document.getElementById('checkout-balance-warning');
+      const payBtn = document.getElementById('btn-apple-pay-confirm');
+      
+      if (balance < cost) {
+        warn.style.display = 'block';
+        document.getElementById('checkout-card-bal').innerText = balance.toLocaleString();
+        const topupAmount = Math.ceil(cost - balance);
+        document.getElementById('checkout-stk-fill').innerText = topupAmount.toLocaleString();
+        payBtn.innerText = `Top Up & Pay KES ${topupAmount.toLocaleString()}`;
+      } else {
+        warn.style.display = 'none';
+        payBtn.innerText = 'Pay with Care Wallet';
+      }
+      
+      document.getElementById('checkout-modal').classList.add('active');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.remove('active');
+    }
+
+    async function confirmAppointmentCheckout() {
+      const facId = parseInt(document.getElementById('book-fac-id').value);
+      const fac = allFacilities.find(f => f.id === facId);
+      const cost = fac.sha_accepted ? 0 : (fac.cost_range_low || 500);
+      const date = document.getElementById('book-date').value;
+      const time = document.getElementById('book-time').value;
+      
+      const balance = walletInfo.balance;
+      
+      if (balance < cost) {
+        const topupNeeded = Math.ceil(cost - balance);
+        const autoPhone = "0722000000";
+        
+        document.getElementById('checkout-form-content').style.display = 'none';
+        document.getElementById('stk-amount-fill').innerText = topupNeeded.toLocaleString();
+        document.getElementById('checkout-stk-loader').style.display = 'flex';
+        
+        try {
+          const topupRes = await fetch('/api/wallet/topup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount: topupNeeded, phone: autoPhone })
+          });
+          const topupData = await topupRes.json();
+          
+          if (topupData.success && topupData.trackingId) {
+            pollTransaction(topupData.trackingId, async () => {
+              console.log('M-Pesa payment confirmed. Completing checkout booking...');
+              try {
+                const bookRes = await fetch('/api/appointments', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ facilityId: facId, date, time })
+                });
+                
+                if (bookRes.ok) {
+                  renderSuccessCheckout(fac.name);
+                } else {
+                  alert('Appointment booking failed.');
+                  closeCheckoutModal();
+                }
+              } catch (e) {
+                console.error(e);
+                closeCheckoutModal();
+              }
+            });
+          } else {
+            alert('Failed to send STK request.');
+            closeCheckoutModal();
+          }
+        } catch (err) {
+          console.error(err);
+          closeCheckoutModal();
+        }
+        return;
+      }
+      
+      try {
+        const res = await fetch('/api/appointments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ facilityId: facId, date, time })
+        });
+        
+        if (res.ok) {
+          renderSuccessCheckout(fac.name);
+        } else {
+          alert('Payment Failed.');
+          closeCheckoutModal();
+        }
+      } catch (err) {
+        console.error(err);
+        closeCheckoutModal();
+      }
+    }
+
+    function renderSuccessCheckout(facilityName) {
+      const modalBody = document.getElementById('checkout-modal-body');
+      modalBody.innerHTML = `
+        <div class="pay-success">
+          <div class="pay-success-icon">✓</div>
+          <h4 style="font-family:'Outfit',sans-serif; font-weight:700; font-size:1.2rem; color:#2e7d32; margin-bottom:0.4rem;">Payment Completed</h4>
+          <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45;">Your consultation appointment at <strong>${facilityName}</strong> is confirmed. A pass has been saved to your schedule.</p>
+        </div>
+      `;
+      
+      loadAppInfo();
+      setTimeout(() => {
+        closeCheckoutModal();
+        location.reload();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
